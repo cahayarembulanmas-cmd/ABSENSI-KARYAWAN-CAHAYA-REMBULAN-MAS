@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Absensi Cahaya Rembulan Mas</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<!-- iPhone / iPad -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Absensi">
+<style>
+  html,body{margin:0;height:100%;background:#1f4e79;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f5f8;padding-top:env(safe-area-inset-top)}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;background:linear-gradient(160deg,#1f4e79,#2b6cb0);transition:opacity .4s;z-index:2}
+  #splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  #splash .t{font-size:18px;font-weight:700}
+  #splash .s{font-size:13px;opacity:.85}
+  .spin{width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #off{display:none;position:fixed;inset:0;z-index:3;background:#1f4e79;color:#fff;align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column;gap:14px}
+  #off button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 22px;background:#fff;color:#1f4e79}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-512.png" alt="">
+  <div class="t">Absensi Karyawan</div>
+  <div class="spin"></div>
+  <div class="s">Memuat aplikasi…</div>
+</div>
+<div id="off">
+  <div style="font-size:40px">📶</div>
+  <div style="font-size:17px;font-weight:700">Tidak ada koneksi internet</div>
+  <div style="opacity:.85;font-size:14px">Absensi membutuhkan internet dan GPS. Periksa koneksi lalu coba lagi.</div>
+  <button onclick="location.reload()">Coba Lagi</button>
+</div>
+
+<iframe id="app" title="Absensi" allow="geolocation *; camera *; clipboard-write *"></iframe>
+
+<script>
+  /* ===== GANTI DENGAN URL APLIKASI WEB ANDA (yang berakhiran /exec) ===== */
+  var APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec';
+  /* ===================================================================== */
+
+  var frame = document.getElementById('app'), splash = document.getElementById('splash');
+  function hideSplash(){ splash.style.opacity = '0'; setTimeout(function(){ splash.style.display = 'none'; }, 400); }
+  function showOffline(){ document.getElementById('off').style.display = 'flex'; }
+
+  if (!navigator.onLine) { showOffline(); }
+  else {
+    frame.addEventListener('load', function(){ setTimeout(hideSplash, 300); });
+    frame.src = APP_URL;
+    setTimeout(hideSplash, 12000);
+  }
+  window.addEventListener('offline', showOffline);
+  window.addEventListener('online', function(){ document.getElementById('off').style.display = 'none'; });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+</script>
+</body>
+</html>
